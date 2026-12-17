@@ -94,3 +94,33 @@ body.command-open{overflow:hidden}
 @media(max-width:580px){.experience-summary{grid-template-columns:59px minmax(0,1fr) 18px;gap:12px;padding:21px 18px;min-height:119px}.experience-summary .logo-box{width:59px;height:54px;padding:6px}.experience-summary .job-heading h3{font-size:15px}.experience-summary .job-title{font-size:11px}.experience-summary .date{font-size:8px}.experience-summary .job-heading{display:block}.experience-summary .date{display:block;margin-top:5px;white-space:normal}.experience-details{padding:0 22px 23px}.expand-hint{font-size:8px;margin-top:7px}.experience-chevron{width:18px}.project-filters{gap:6px}.project-filters button{padding:9px 11px;min-height:42px}.command-toggle{width:34px;height:34px;justify-content:center}.command-dialog{max-height:calc(100dvh - 32px)}.command-header{padding:13px 16px 8px}#command-search{width:calc(100% - 32px);margin-inline:16px}.command-footer{font-size:8px;padding-inline:16px}}
 @media(prefers-reduced-motion:reduce){.experience-details,.command-dialog[open]{animation:none!important}.experience-chevron{transition:none}}
 @media print{.command-toggle,.command-dialog,.project-filters{display:none!important}.experience-card{break-inside:avoid}}
+
+/* Campus photography and project navigation */
+.about-copy p{font-size:1rem;line-height:1.75}
+.education-card{--pad:clamp(18px,2vw,26px);padding:0 var(--pad) var(--pad);overflow:hidden}
+.education-card .campus{width:calc(100% + 2 * var(--pad));max-width:none;margin:0 calc(-1 * var(--pad));aspect-ratio:2.28;object-fit:cover}
+.education-card .school-logo{position:relative;margin:-34px 0 16px;height:70px;box-shadow:0 4px 12px #101c3310}
+.education-card .school-location,.project-filters button span{font-size:.75rem}
+.education-card .school-name,.education-card .date,.education-card summary,.education-card details p,.project-filters button{font-size:.875rem}
+.school-name a{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.school-name a:hover{color:var(--blue)}
+.education-card .degree{font-size:1rem;margin-top:auto;padding-top:20px}
+.education-card details{margin-top:0;width:100%}
+.education-card h3{min-height:0}
+.project-grid .project-card{--pad:clamp(16px,2vw,24px);display:flex;flex-direction:column;gap:0;overflow:hidden;min-width:0;padding:0 var(--pad) var(--pad);text-decoration:none;color:var(--ink)}
+.project-card.openfield{--base:#101e35;--accent:#c1f56d}
+.project-card.fundamental{--base:#0d403e;--accent:#88e2cf}
+.project-card.morrow{--base:#422536;--accent:#ffb079}
+.project-card.upside{--base:#203972;--accent:#a9d6ff}
+.project-banner{margin:0 calc(-1 * var(--pad)) 20px;padding:var(--pad);background:var(--base);color:var(--accent);display:flex;align-items:center;justify-content:space-between;min-height:132px}
+.project-banner span{font:500 .75rem/1.4 'JetBrains Mono',monospace;letter-spacing:.05em;text-transform:uppercase}
+.project-banner h3{font-size:clamp(1.45rem,2.25vw,2rem);color:white;line-height:1.25;margin:6px 0 0;letter-spacing:-.04em}
+.project-banner svg{width:33%;max-width:148px;flex:none}
+.project-grid .project-card>p{font-size:1rem;line-height:1.6}
+.project-grid .tags{margin:16px 0 20px;flex-wrap:wrap}
+.project-grid .tags span{font-size:.75rem}
+.visit{margin-top:auto;color:var(--blue);font-size:.9rem;font-weight:600}
+.project-card:is(:hover,:focus-visible) .visit{text-decoration:underline;text-underline-offset:4px}
+.project-card:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.photo-grid.lately{margin-top:1rem}
+@media(max-width:370px){.project-banner svg{width:24%}.project-banner span{font-size:.7rem}}
