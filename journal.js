@@ -53,13 +53,18 @@ function travel(){
     return pin;
   }
   addPin(['Chicago','Illinois · Home',41.8781,-87.6298],null).className='home-pin';
-  trips.forEach(([title,stops],index)=>{
+  trips.forEach(([title,stops])=>{
     const group=el('details');group.open=true;group.append(el('summary',title));list.append(group);
-    stops.forEach((stop,n)=>{
-      const [city]=stop;
-      const item=button(city,()=>choose(stop,group));group.append(item);choices.push([item,stop]);
+    stops.forEach((stop)=>{
+      const [city,,,,images]=stop;
+      const item=button(city,()=>choose(stop,group));
+      if(images){
+        item.setAttribute('aria-label',city+' · View photos');
+        item.insertAdjacentHTML('beforeend','<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" ><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-4 3 2 5-6 4 5"/></svg>');
+      }
+      group.append(item);choices.push([item,stop]);
       addPin(stop,group);
-      if(index===0 && n===0)item.click();
+      if(city==='Bangkok')item.click();
     });
   });
   const home=button('Chicago · Home',()=>pins.get('Chicago').click());
