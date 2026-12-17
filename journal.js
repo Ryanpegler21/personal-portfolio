@@ -26,7 +26,6 @@ viewer.onkeydown=e=>{if(e.key==='ArrowRight')next.click();if(e.key==='ArrowLeft'
 let start;
 viewer.ontouchstart=e=>{start=e.touches[0].clientX;};
 viewer.ontouchend=e=>{const delta=e.changedTouches[0].clientX-start;if(Math.abs(delta)>45)show(current+(delta<0?1:-1));};
-document.querySelectorAll('[data-school]').forEach(slot=>slot.append(gallery(slot.dataset.school==='quad'?['quad','football','basketball','snow']:['duomo','match'])));
 const tabs=document.querySelector('#journal-tabs'),panel=document.querySelector('#journal-panel');
 const names=['Sports','Family','Travel','Hobbies','Life Lately'];
 function intro(title,copy){return [el('h3',title),el('p',copy,'journal-copy')];}
@@ -34,27 +33,38 @@ function travel(){
   const map=el('div','','travel-map'), detail=el('div','','destination'), list=el('div','','trip-list');
   const pins=new Map(), choices=[];
   function choose(stop, group){
-    const [city,country,,,score,images]=stop;
+    const [city,country,,,images]=stop;
     choices.forEach(([item,entry])=>item.setAttribute('aria-pressed',String(entry===stop)));
     pins.forEach((pin,key)=>pin.setAttribute('aria-pressed',String(key===city)));
-    group.open=true;
-    detail.replaceChildren(el('h3',city),el('p',country+(score?' · '+score+'/100':''),'journal-copy'));
+    if(group)group.open=true;
+    detail.replaceChildren(el('h3',city),el('p',country,'journal-copy'));
     if(city==='Milan')detail.append(el('p','Spring 2025 · Bocconi University','journal-copy'));
     if(images)detail.append(gallery(images));
   }
+  function addPin(stop,group){
+    const [city,,lat,lon]=stop;
+    const pin=button('',()=>choose(stop,group));
+    pin.title=group?city:'Chicago · Home';
+    pin.setAttribute('aria-label',pin.title);
+    pin.style.left=(lon+180)/3.6+'%';
+    pin.style.top=(90-lat)/1.8+'%';
+    pins.set(city,pin);
+    map.append(pin);
+    return pin;
+  }
+  addPin(['Chicago','Illinois · Home',41.8781,-87.6298],null).className='home-pin';
   trips.forEach(([title,stops],index)=>{
-    const group=el('details');group.append(el('summary',title));list.append(group);
+    const group=el('details');group.open=true;group.append(el('summary',title));list.append(group);
     stops.forEach((stop,n)=>{
-      const [city,,lat,lon,score]=stop;
-      const item=button(city,()=>choose(stop,group));item.append(el('small',score?String(score):''));group.append(item);choices.push([item,stop]);
-      if(!pins.has(city)){
-        const pin=button('',()=>choose(stop,group));pin.setAttribute('aria-label',city);pin.title=city;
-        pin.style.left=(lon+180)/3.6+'%';pin.style.top=(90-lat)/1.8+'%';pins.set(city,pin);map.append(pin);
-      }
+      const [city]=stop;
+      const item=button(city,()=>choose(stop,group));group.append(item);choices.push([item,stop]);
+      addPin(stop,group);
       if(index===0 && n===0)item.click();
     });
   });
-  panel.append(map,detail,el('h4','Study abroad rankings & grad trip'),list);
+  const home=button('Chicago · Home',()=>pins.get('Chicago').click());
+  home.className='home-key';
+  panel.append(map,home,detail,el('h4','Places I’ve visited'),list);
 }
 function sportsPanel(){
   const row=el('div','','team-list');
@@ -64,12 +74,32 @@ function sportsPanel(){
   panel.append(el('h3','My teams'),row,gallery(sports,'sports'));
 }
 function hobbies(){
-  const deck=el('div','','film-deck'), title=el('h4'),rank=el('small'), picks=el('div','','film-picks');
-  const stage=el('div','','film-stage');stage.setAttribute('aria-live','polite');stage.append(rank,title);
-  function pick(i){rank.textContent='MY TOP FIVE  /  '+String(i+1).padStart(2,'0');title.textContent=films[i];deck.dataset.pick=i;[...picks.children].forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));}
-  films.forEach((name,i)=>{const b=button(String(i+1).padStart(2,'0'),()=>pick(i));b.setAttribute('aria-label','Show number '+(i+1)+': '+name);picks.append(b);});
-  deck.append(stage,picks);pick(0);
-  panel.append(...intro('At the movies','My five favorite films, in order.'),deck,el('p','Also in the rotation: lifting, pickup games and music.','journal-copy'));
+  const layout=el('div','','hobby-layout');
+  const movies=el('section'), activities=el('section');
+  const list=el('ol','','film-list');
+  films.forEach(name=>list.append(el('li',name)));
+  movies.append(el('h3','My favorite movies'),list);
+  activities.append(el('h3','In my free time'));
+  const interests=[
+    ['Lifting','M3 9v6 M6 6v12 M6 12h12 M18 6v12 M21 9v6'],
+    ['Pickup basketball','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M3 12h18 M12 3v18 M6 5.3q7 6.7 0 13.4 M18 5.3q-7 6.7 0 13.4'],
+    ['Music','M3 14v-2a9 9 0 0 1 18 0v2 M3 13h4v7H5a2 2 0 0 1-2-2z M21 13h-4v7h2a2 2 0 0 0 2-2z']
+  ];
+  const cards=el('ul','','activity-list');
+  interests.forEach(([name,path])=>{
+    const item=el('li',name);
+    const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    icon.setAttribute('viewBox','0 0 24 24');
+    icon.setAttribute('aria-hidden','true');
+    const drawing=document.createElementNS(icon.namespaceURI,'path');
+    drawing.setAttribute('d',path);
+    icon.append(drawing);
+    item.prepend(icon);
+    cards.append(item);
+  });
+  activities.append(cards);
+  layout.append(movies,activities);
+  panel.append(layout);
 }
 function select(i){
   const oldHeight=panel.getBoundingClientRect().height;
@@ -79,7 +109,7 @@ function select(i){
   if(i===1)panel.append(...intro('The youngest of five','I’m the youngest of five siblings. At home, one dog and two cats round out the family.'),gallery(family,'family'));
   if(i===2)travel();
   if(i===3)hobbies();
-  if(i===4)panel.append(...intro('Life lately','A few moments with family and friends, at home and on the road.'),gallery(journal,'lately'));
+  if(i===4)panel.append(...intro('Life lately','From the Illinois quad to an afternoon with elephants.'),gallery(journal,'lately'));
   if(oldHeight && !matchMedia('(prefers-reduced-motion: reduce)').matches)panel.animate([{height:oldHeight+'px',opacity:.55},{height:panel.scrollHeight+'px',opacity:1}],{duration:240,easing:'ease-out'});
 }
 names.forEach((name,i)=>{const b=button(name,()=>select(i));b.id='interest-'+i;b.setAttribute('role','tab');b.setAttribute('aria-controls',panel.id);b.onkeydown=e=>{const n={ArrowRight:(i+1)%5,ArrowLeft:(i+4)%5,Home:0,End:4}[e.key];if(n!==undefined){e.preventDefault();tabs.children[n].focus();select(n);}};tabs.append(b);});select(0);
