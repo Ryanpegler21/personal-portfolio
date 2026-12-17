@@ -8,7 +8,7 @@ export const photos = {
   nyhavn: 'Boats along the colorful waterfront at Nyhavn',
   london: 'Westminster Bridge and Big Ben at dusk',
   family: 'Together for a family photo',
-  quad: 'A dusting of snow on the Illinois campus',
+
   elephants: 'An afternoon with elephants'
 };
 export const trips = [
@@ -53,5 +53,5 @@ export const teams = [
 ];
 export const sports = ['football','basketball','snow','match'];
 export const family = ['family'];
-export const journal = ['quad','elephants'];
+export const journal = ['elephants'];
 export const films = ['Good Will Hunting','The Odyssey','Dead Poets Society','The Wolf of Wall Street','Interstellar'];

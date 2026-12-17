@@ -208,3 +208,10 @@
     }
   });
 })();
+
+function updateCampusPhoto(){
+  const campus = document.querySelector('.campus[src*="bocconi"]');
+  if (campus) campus.src = document.body.classList.contains('dark') ? 'assets/bocconi-night.webp' : 'assets/bocconi-campus.webp';
+}
+updateCampusPhoto();
+new MutationObserver(updateCampusPhoto).observe(document.body,{attributes:true,attributeFilter:['class']});
