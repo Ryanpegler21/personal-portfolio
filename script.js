@@ -111,25 +111,9 @@
   document.querySelector('#year').textContent = new Date().getFullYear();
 })();
 
-// Project filters and keyboard-accessible quick navigation.
+// Keyboard-accessible quick navigation.
 (() => {
   'use strict';
-  const filters = document.querySelector('.project-filters');
-  const cards = [...document.querySelectorAll('.project-card')];
-  filters.hidden = false;
-  filters.querySelectorAll('button').forEach(button => {
-    button.addEventListener('click', () => {
-      const category = button.dataset.filter;
-      let count = 0;
-      cards.forEach(card => {
-        card.hidden = category !== 'all' && card.dataset.category !== category;
-        if (!card.hidden) { count++; card.classList.add('visible'); }
-      });
-      filters.querySelectorAll('button').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-      filters.querySelector('.filter-status').textContent = `${count} ${count === 1 ? 'project' : 'projects'} shown.`;
-    });
-  });
-
   const dialog = document.querySelector('.command-dialog');
   const trigger = document.querySelector('.command-toggle');
   if (typeof dialog.showModal !== 'function') return;
@@ -202,6 +186,7 @@
     }
   });
   document.addEventListener('keydown', event => {
+    if (document.querySelector('#inquiry').open) return;
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k' && !event.altKey) {
       event.preventDefault();
       if (dialog.open) close(); else open();
