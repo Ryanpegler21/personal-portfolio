@@ -45,7 +45,7 @@
     }), { rootMargin: '-15% 0px -65% 0px', threshold: 0 });
     document.querySelectorAll('main section[id]').forEach(section => active.observe(section));
   }
-  const phrases = ['Financial Data Analyst', 'Founder of OpenField', 'Bachelor of Science in Finance & Information Systems from the Gies College of Business at the University of Illinois', 'Bocconi University | Milan'];
+  const phrases = ['Financial Data Analyst', 'Founder of OpenField', 'Bachelor of Science in Finance & Information Systems', 'Bocconi University | Milan'];
   const typed = document.querySelector('#typed-text');
   let phrase = 0, index = phrases[0].length, deleting = true, timer;
   function type() {
