@@ -45,7 +45,7 @@
     }), { rootMargin: '-15% 0px -65% 0px', threshold: 0 });
     document.querySelectorAll('main section[id]').forEach(section => active.observe(section));
   }
-  const phrases = ['Financial Data Analyst at Allstate', 'Founder of OpenField', 'Finance & Information Systems | Illinois', 'Bocconi University | Milan'];
+  const phrases = ['Financial Data Analyst', 'Founder of OpenField', 'Bachelor of Science in Finance & Information Systems from the Gies College of Business at the University of Illinois', 'Bocconi University | Milan'];
   const typed = document.querySelector('#typed-text');
   let phrase = 0, index = phrases[0].length, deleting = true, timer;
   function type() {
@@ -53,8 +53,9 @@
     const text = phrases[phrase];
     index += deleting ? -1 : 1;
     typed.textContent = text.slice(0, index);
-    let delay = deleting ? 28 : 55;
-    if (!deleting && index === text.length) { deleting = true; delay = 2400; }
+    const speed = Math.min(1, 48 / text.length);
+    let delay = (deleting ? 28 : 55) * speed;
+    if (!deleting && index === text.length) { deleting = true; delay = text.length > 80 ? 4200 : 2400; }
     else if (deleting && index === 0) { deleting = false; phrase = (phrase + 1) % phrases.length; delay = 350; }
     timer = window.setTimeout(type, delay);
   }

@@ -95,3 +95,10 @@ body:has(#inquiry[open]){overflow:hidden}
 #work .collab{grid-template-rows:auto 1fr}
 #feedback a{color:var(--blue);text-decoration:underline}
 @media(max-width:680px){#work .collab{grid-template-rows:auto auto auto}}
+
+/* Reserve the full degree's natural height throughout the rotation. */
+.typed-line{display:grid;align-items:center;grid-template-columns:minmax(0,1fr);line-height:1.55;max-width:64ch;margin-inline:auto}
+.role-live,.role-size{grid-area:1/1;overflow-wrap:anywhere;text-wrap:balance}
+.role-size{visibility:hidden;pointer-events:none}
+.hero-description{text-wrap:pretty}
+@media(prefers-reduced-motion:reduce){.role-size{display:none}}
