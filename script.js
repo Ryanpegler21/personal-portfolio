@@ -201,3 +201,13 @@ function updateCampusPhoto(){
 }
 updateCampusPhoto();
 new MutationObserver(updateCampusPhoto).observe(document.body,{attributes:true,attributeFilter:['class']});
+
+const heroSocials = document.querySelectorAll('.social-links a');
+heroSocials.forEach(link => {
+  for (const event of ['pointerenter','focus']) {
+    link.addEventListener(event, () => link.classList.remove('tip-dismissed'));
+  }
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') heroSocials.forEach(link => link.classList.add('tip-dismissed'));
+});

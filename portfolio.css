@@ -102,3 +102,23 @@ body:has(#inquiry[open]){overflow:hidden}
 .role-size{visibility:hidden;pointer-events:none}
 .hero-description{text-wrap:pretty}
 @media(prefers-reduced-motion:reduce){.role-size{display:none}}
+
+/* Hero contact links */
+.social-links{align-items:center;gap:9px}
+.social-links a{display:grid;place-items:center;position:relative;width:44px;height:44px;border-radius:8px;color:var(--muted);--size:22px}
+.social-links a:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.social-links .social-linkedin{--mark:url("assets/social/linkedin.svg");--brand:#0a66c2}
+.social-links .social-openfield{--mark:url("assets/openfield.png");--brand:#b7ef65;--size:28px}
+.social-links .social-instagram{--mark:url("assets/social/instagram.svg");--brand:radial-gradient(circle at 28% 108%,#ffde57 4%,#ff6534 29%,#f2156d 52%,#ad29bd 73%,#5557db 100%);--size:23px}
+.social-links .social-gmail{--mark:url("assets/social/gmail.svg");--brand:var(--mark) center/contain no-repeat;--size:27px}
+.social-mark{display:block;position:relative;width:var(--size);height:var(--size);transition:transform .2s ease,filter .2s}
+.social-mark:before,.social-mark:after{position:absolute;content:"";inset:0;background:currentColor;-webkit-mask:var(--mark) center/contain no-repeat;mask:var(--mark) center/contain no-repeat;transition:opacity .18s}
+.social-mark:after{background:var(--brand);opacity:0}
+.social-links a:is(:hover,:focus-visible) .social-mark{transform:translateY(-2px) scale(1.06)}
+.social-links a:is(:hover,:focus-visible) .social-mark:before{opacity:0}
+.social-links a:is(:hover,:focus-visible) .social-mark:after{opacity:1}
+.social-openfield:is(:hover,:focus-visible) .social-mark{filter:drop-shadow(0 0 1px #426819)}
+.dark .social-linkedin:is(:hover,:focus-visible) .social-mark{filter:brightness(1.5)}
+.social-tip{position:absolute;top:100%;left:50%;transform:translate(-50%,-2px);background:var(--ink);color:var(--bg);font-size:12px;font-weight:500;line-height:1.4;padding:4px 9px;border-radius:5px;visibility:hidden;opacity:0;transition:opacity .15s,transform .15s;z-index:2}
+.social-links a:is(:hover,:focus-visible):not(.tip-dismissed) .social-tip{visibility:visible;opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){.social-links .social-mark,.social-mark:after,.social-mark:before,.social-tip{transition:none}.social-links a:is(:hover,:focus-visible) .social-mark{transform:none}}
