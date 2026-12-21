@@ -16,7 +16,8 @@ function gallery(keys,cls='') {
   const grid=el('div','', 'photo-grid '+cls);
   keys.forEach((key,i)=>{
     const photo=button('',()=>{opener=photo;sequence=keys;show(i);viewer.showModal();});
-    const img=el('img'); img.src=url(key,480);img.srcset=url(key,480)+' 480w, '+url(key,1200)+' 1200w';img.sizes='(max-width: 660px) 85vw, 440px';img.loading='lazy';img.alt=photos[key];
+    const img=el('img'); img.src=url(key,480);const [thumb,full] = ['cabo','alaska'].includes(key) ? [360,900] : [480,1200];
+    img.srcset=url(key,480)+' '+thumb+'w, '+url(key,1200)+' '+full+'w';img.sizes='(max-width: 660px) 85vw, 440px';img.loading='lazy';img.alt=photos[key];
     photo.setAttribute('aria-label','Enlarge photo: '+photos[key]);photo.append(img);grid.append(photo);
   });return grid;
 }
@@ -64,19 +65,23 @@ function travel(){
       }
       group.append(item);choices.push([item,stop]);
       addPin(stop,group);
-      if(city==='Bangkok')item.click();
     });
   });
+  pins.get('Bangkok').click();
+  const countryNames = {'England':'UK','Alaska, USA':'USA'};
+  const countries = new Set(choices.map(([, [,country]])=>countryNames[country] || country));
+  const totals = el('small',choices.length+' destinations · '+countries.size+' countries','travel-totals');
   const home=button('Chicago · Home',()=>pins.get('Chicago').click());
   home.className='home-key';
-  panel.append(map,home,detail,el('h4','Places I’ve visited'),list);
+  panel.append(map,home,detail,el('h4','Places I’ve visited'),totals,list);
 }
 function sportsPanel(){
   const row=el('div','','team-list');
   teams.forEach(([name,path])=>{
     const item=el('span',name),logo=el('img');logo.alt='';logo.loading='lazy';logo.src='https://a.espncdn.com/i/teamlogos/'+path+'.png';logo.onerror=()=>logo.remove();item.prepend(logo);row.append(item);
   });
-  panel.append(el('h3','My teams'),row,gallery(sports,'sports'));
+  const trivia = el('p','I’m a massive sports fan and a bit of a sports trivia nerd. Name almost any NBA player and I can probably tell you where they went to college, along with an unnecessary amount of other sports knowledge.','journal-copy sports-intro');
+  panel.append(el('h3','My teams'),trivia,row,gallery(sports,'sports'));
 }
 function hobbies(){
   const layout=el('div','','hobby-layout');

@@ -211,3 +211,46 @@ heroSocials.forEach(link => {
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') heroSocials.forEach(link => link.classList.add('tip-dismissed'));
 });
+
+// Categories are space-separated on each project so a case can appear in several views.
+(() => {
+  const list = document.getElementById('project-results');
+  if (!list) return;
+  const views = [
+    ['all','All Projects'], ['finance','Finance'],
+    ['analytics','Data & Analytics'], ['product','Software & Product']
+  ];
+  const controls = document.createElement('div');
+  controls.className = 'case-nav';
+  controls.setAttribute('role','group');
+  controls.setAttribute('aria-label','Filter projects');
+  const status = document.createElement('span');
+  status.className = 'case-status';
+  status.setAttribute('role','status');
+  list.before(controls, status);
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  for (const [key, label] of views) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.setAttribute('aria-controls',list.id);
+    button.setAttribute('aria-pressed',String(key === 'all'));
+    controls.append(button);
+    button.addEventListener('click', () => {
+      if (button.getAttribute('aria-pressed') === 'true') return;
+      for (const tab of controls.children) tab.setAttribute('aria-pressed',String(tab === button));
+      let count = 0;
+      for (const row of list.children) {
+        row.hidden = key !== 'all' && !row.dataset.categories?.split(/\s+/).includes(key);
+        if (row.hidden) continue;
+        row.classList.add('visible');
+        if (motion.matches && row.animate) {
+          row.animate([{opacity:.35,transform:'translateY(4px)'},{opacity:1,transform:'none'}],
+            {duration:190,delay:count*25,easing:'ease-out',fill:'backwards'});
+        }
+        count++;
+      }
+      status.textContent = label + ' · ' + count + (count === 1 ? ' project' : ' projects');
+    });
+  }
+})();

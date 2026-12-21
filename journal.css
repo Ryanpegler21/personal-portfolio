@@ -31,3 +31,13 @@
 .activity-list svg{width:48px;height:48px;flex:none;fill:none;stroke:var(--accent);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;padding:9px;border-radius:50%;background:color-mix(in srgb,var(--accent) 14%,transparent)}
 @media(max-width:720px){.hobby-layout{grid-template-columns:1fr}.activity-list li{padding:10px 14px}}
 .trip-list summary::after{content:"+";color:var(--muted)}.trip-list details[open] summary::after{content:"−"}
+
+.travel-totals{display:block;color:var(--muted);margin:.25rem 0 .8rem}
+.sports-intro{max-width:72ch;margin:.5rem 0 1.15rem}
+.team-list{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px 16px;font-size:.88rem;line-height:1.4}
+.team-list span{grid-column:span 3}
+.team-list img{flex:none}
+.team-list span:nth-child(-n+2){grid-column:span 6;font-weight:600;font-size:1rem}
+.team-list span:nth-child(-n+2) img{width:34px;height:34px}
+@media(max-width:850px){.team-list span{grid-column:span 6}}
+@media(max-width:480px){.team-list{gap:14px 8px;font-size:.81rem}.team-list span:nth-child(-n+2){font-size:.9rem}.team-list span:nth-child(-n+2) img{width:29px;height:29px}}

@@ -122,3 +122,15 @@ body:has(#inquiry[open]){overflow:hidden}
 .social-tip{position:absolute;top:100%;left:50%;transform:translate(-50%,-2px);background:var(--ink);color:var(--bg);font-size:12px;font-weight:500;line-height:1.4;padding:4px 9px;border-radius:5px;visibility:hidden;opacity:0;transition:opacity .15s,transform .15s;z-index:2}
 .social-links a:is(:hover,:focus-visible):not(.tip-dismissed) .social-tip{visibility:visible;opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){.social-links .social-mark,.social-mark:after,.social-mark:before,.social-tip{transition:none}.social-links a:is(:hover,:focus-visible) .social-mark{transform:none}}
+
+.case-nav{display:flex;gap:clamp(16px,3vw,32px);border-bottom:1px solid var(--line)}
+.case-nav button{position:relative;background:none;border:0;color:var(--muted);font:inherit;font-size:.87rem;font-weight:500;cursor:pointer;padding:10px 0;min-height:44px}
+.case-nav button:hover,.case-nav button[aria-pressed=true]{color:var(--blue)}
+.case-nav button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.case-nav button::after{content:"";position:absolute;inset:auto 0 -1px;height:2px;background:currentColor;transform:scaleX(0);transform-origin:left}
+.case-nav button[aria-pressed=true]::after{transform:scaleX(1)}
+.case-list .case[hidden]{display:none}
+.case-list .case:first-child{padding-top:21px}
+.case-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(prefers-reduced-motion:no-preference){.case-nav button::after{transition:transform .18s ease}.case-nav button{transition:color .18s}}
+@media(max-width:600px){.case-nav{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;justify-items:start}.case-nav button{font-size:clamp(.76rem,3.5vw,.86rem)}}
