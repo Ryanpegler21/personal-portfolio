@@ -217,8 +217,8 @@ document.addEventListener('keydown', event => {
   const list = document.getElementById('project-results');
   if (!list) return;
   const views = [
-    ['all','All Projects'], ['finance','Finance'],
-    ['analytics','Data & Analytics'], ['product','Software & Product']
+    ['all','All'], ['finance','Finance'],
+    ['analytics','Data'], ['product','Product']
   ];
   const controls = document.createElement('div');
   controls.className = 'case-nav';
@@ -229,7 +229,9 @@ document.addEventListener('keydown', event => {
   status.setAttribute('role','status');
   list.before(controls, status);
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
-  for (const [key, label] of views) {
+  controls.style.setProperty('--segments', views.length);
+  let fade;
+  for (const [index, [key, label]] of views.entries()) {
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = label;
@@ -238,17 +240,18 @@ document.addEventListener('keydown', event => {
     controls.append(button);
     button.addEventListener('click', () => {
       if (button.getAttribute('aria-pressed') === 'true') return;
+      controls.style.setProperty('--selected', index);
       for (const tab of controls.children) tab.setAttribute('aria-pressed',String(tab === button));
       let count = 0;
       for (const row of list.children) {
         row.hidden = key !== 'all' && !row.dataset.categories?.split(/\s+/).includes(key);
         if (row.hidden) continue;
         row.classList.add('visible');
-        if (motion.matches && row.animate) {
-          row.animate([{opacity:.35,transform:'translateY(4px)'},{opacity:1,transform:'none'}],
-            {duration:190,delay:count*25,easing:'ease-out',fill:'backwards'});
-        }
         count++;
+      }
+      fade?.cancel();
+      if (motion.matches && list.animate) {
+        fade = list.animate([{opacity:.35}, {opacity:1}], {duration:220, easing:'ease-out'});
       }
       status.textContent = label + ' · ' + count + (count === 1 ? ' project' : ' projects');
     });
