@@ -80,19 +80,88 @@ function sportsPanel(){
   teams.forEach(([name,path])=>{
     const item=el('span',name),logo=el('img');logo.alt='';logo.loading='lazy';logo.src='https://a.espncdn.com/i/teamlogos/'+path+'.png';logo.onerror=()=>logo.remove();item.prepend(logo);row.append(item);
   });
-  const trivia = el('p','I’m a massive sports fan and a bit of a sports trivia nerd. Name almost any NBA player and I can probably tell you where they went to college, along with an unnecessary amount of other sports knowledge.','journal-copy sports-intro');
+  const trivia = el('p','I’ve always been a huge sports fan, whether playing or watching. Through the years, I’ve gained an unnecessary amount of sports knowledge, including knowing where every current NBA player went to college.','journal-copy sports-intro');
   panel.append(el('h3','My teams'),trivia,row,gallery(sports,'sports'));
 }
+// Original landscape illustrations for the five film picks.
+function landscape(index){
+  const repeat=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('');
+  const skyline=repeat(32,i=>{
+    const y=152-(i*37%68);
+    return '<rect x="'+i*21+'" y="'+y+'" width="23" height="145"/>';
+  });
+  const trees=repeat(15,i=>'<path transform="translate('+i*50+' '+(165+i%4*6)+')" d="M-35 0L0 -95L35 0Z"/>');
+  const palettes=[['#95515a','#ffbc74'],['#34688c','#ffd598'],['#366271','#efd8a6'],['#76567b','#ffa85d'],['#050c23','#44627c']];
+  const [sky,light]=palettes[index];
+  const scenes=[
+    '<circle cx="447" cy="97" r="53" fill="#ffe2a2"/><g fill="#733f46" opacity=".62">'+skyline+'</g>'+
+    '<path fill="#db925e" d="M0 157H640V220H0Z"/><path stroke="#ffda8c" stroke-width="3" d="M394 161h105m-83 7h90m-99 7h59m-13 8h45"/>'+
+    '<path d="M0 195Q240 243 640 171V320H0Z"/><path d="M614 208Q590 105 579 79L494 23L565 53L540 0H573L606 91L640 22V72L617 123L635 206Z"/>'+
+    repeat(50,i=>'<circle fill="'+['#9e4327','#c45c24','#712b23','#df7c27'][i%4]+'" cx="'+(355+i*89%300)+'" cy="'+(i*47%57-15)+'" r="'+(9+i%19)+'"/>')+
+    '<path stroke="#142032" stroke-width="7" d="M403 150h117m-117 10h117m-117 10h117m-120 12h124m-110-34v57m95-57v52"/>',
+    '<circle cx="428" cy="102" r="65" fill="#fff0c5"/><path fill="#546878" d="M0 177L100 109L230 162L280 130L380 180L570 91L640 119V202H0Z"/><path d="M342 165Q430 201 531 156L501 192H374ZM438 167V25H444V167ZM432 39Q389 67 364 150Q412 134 432 146ZM450 45L510 146L450 140Z"/>'+
+    repeat(6,i=>'<path transform="translate(0 '+i*14+')" fill="'+['#295167','#17394f','#102436'][Math.min(i,2)]+'" d="M0 171Q80 205 163 181T330 185T500 184T670 189V320H0Z"/>'),
+    '<g fill="#375057">'+trees+'</g><path fill="#a25936" d="M305 130H584V220H305Z"/><path d="M280 132L338 83H550L600 132ZM407 113V64L445 4L483 64V113ZM428 64H462V31H428Z" fill-rule="evenodd"/><path fill="#98432f" d="M409 72H481V208H409Z"/><circle cx="445" cy="100" r="14" fill="#ffe6ac"/><path d="M445 89V100H455" stroke="#673527" fill="none" stroke-width="3"/>'+repeat(12,i=>'<rect x="'+(316+i*23)+'" y="145" width="9" height="19" fill="#ffcd85"/>')+'<path d="M0 187H640V320H0Z"/>',
+    '<g fill="#584052">'+skyline+'</g><path d="M0 204L300 137L337 220L373 124H396V79H413V54H425V23H430V54H443V79H461V160H495V105H543V32H640V320H0Z"/>'+repeat(60,i=>'<rect fill="#ffcb78" opacity=".65" x="'+(400+i%5*12)+'" y="'+(88+Math.floor(i/5)*11)+'" width="4" height="5"/>'),
+    repeat(130,i=>'<circle fill="white" cx="'+i*139%640+'" cy="'+i*i*13%230+'" r="'+(.3+i%4*.3)+'"/>')+'<g transform="translate(428 120) rotate(-14)"><circle r="82" fill="#ffdab1" filter="url(#halo)"/><circle r="72" fill="#ffcf99"/><circle r="66" fill="#050b19"/><ellipse rx="209" ry="14" fill="none" stroke="#ff9b54" stroke-width="15" filter="url(#halo)"/><ellipse rx="206" ry="9" fill="none" stroke="#ffe4b5" stroke-width="4"/></g>'
+  ];
+  return '<svg aria-hidden="true" viewBox="0 0 640 320" preserveAspectRatio="xMidYMid slice" fill="#142032"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="'+sky+'"/><stop offset=".65" stop-color="'+light+'"/></linearGradient><filter id="halo"><feGaussianBlur stdDeviation="9"/></filter></defs><rect width="640" height="320" fill="url(#sky)"/>'+scenes[index]+'</svg>';
+}
+
+function filmShelf(){
+  const shelf=el('div','','film-shelf'), stage=el('div','','film-stage');
+  shelf.setAttribute('role','group');
+  shelf.setAttribute('aria-label','Favorite movies');
+  shelf.setAttribute('aria-roledescription','carousel');
+  const label=el('div','','film-caption'), controls=el('div','','film-controls');
+  label.setAttribute('aria-live','polite');
+  label.setAttribute('aria-atomic','true');
+  let current=0;
+  const dots=films.map((name,i)=>{
+    const dot=button('',()=>showFilm(i));
+    dot.setAttribute('aria-label',name);
+    controls.append(dot);
+    return dot;
+  });
+  for(const direction of [-1,1]){
+    const arrow=button('',()=>showFilm(current+direction));
+    arrow.className='film-arrow';
+    arrow.setAttribute('aria-label',direction===1?'Next movie':'Previous movie');
+    arrow.innerHTML='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="'+(direction===1?'M9 5l7 7-7 7':'M15 5l-7 7 7 7')+'"/></svg>';
+    controls.append(arrow);
+  }
+  function showFilm(i){
+    current=(i+films.length)%films.length;
+    stage.innerHTML=landscape(current);
+    label.replaceChildren(el('small','0'+(current+1)+'  /  0'+films.length),el('div',films[current]));
+    dots.forEach((dot,n)=>dot.setAttribute('aria-pressed',String(n===current)));
+  }
+  shelf.onkeydown=e=>{
+    if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+    e.preventDefault();
+    showFilm(current+(e.key==='ArrowRight'?1:-1));
+    if(dots.includes(e.target))dots[current].focus({preventScroll:true});
+  };
+  let origin;
+  shelf.addEventListener('touchstart',e=>{origin=e.touches[0];},{passive:true});
+  shelf.addEventListener('touchend',e=>{
+    const touch=e.changedTouches[0], dx=touch.clientX-origin.clientX;
+    if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(touch.clientY-origin.clientY)*1.5)showFilm(current-Math.sign(dx));
+  },{passive:true});
+  shelf.append(stage,label,controls);
+  showFilm(0);
+  return shelf;
+}
+
 function hobbies(){
   const layout=el('div','','hobby-layout');
   const movies=el('section'), activities=el('section');
-  const list=el('ol','','film-list');
-  films.forEach(name=>list.append(el('li',name)));
-  movies.append(el('h3','My favorite movies'),list);
+  movies.append(el('h3','My favorite movies'),filmShelf());
   activities.append(el('h3','In my free time'));
   const interests=[
     ['Lifting','M3 9v6 M6 6v12 M6 12h12 M18 6v12 M21 9v6'],
     ['Pickup basketball','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M3 12h18 M12 3v18 M6 5.3q7 6.7 0 13.4 M18 5.3q-7 6.7 0 13.4'],
+    ['Golf','M10 19V3l10 4-10 4 M6 15c-7 2-4 7 4 7s11-5 4-7 M20 17h.1'],
     ['Music','M3 14v-2a9 9 0 0 1 18 0v2 M3 13h4v7H5a2 2 0 0 1-2-2z M21 13h-4v7h2a2 2 0 0 0 2-2z']
   ];
   const cards=el('ul','','activity-list');
