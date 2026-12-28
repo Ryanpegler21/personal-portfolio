@@ -272,3 +272,20 @@ if (funding?.dataset.raised.trim() && funding.dataset.goal.trim()) {
     funding.hidden = false;
   }
 }
+
+// Keep a shared fundraiser link aligned while the journal and fonts settle.
+if (location.hash === '#giving' && document.getElementById('giving')) {
+  const controller = new AbortController();
+  const target = document.getElementById('giving');
+  const align = () => {
+    if (location.hash === '#giving' && !controller.signal.aborted)
+      target.scrollIntoView({behavior:'instant'});
+  };
+  const observer = new ResizeObserver(align);
+  const stop = () => { observer.disconnect(); controller.abort(); };
+  for (const event of ['wheel','touchstart','pointerdown','keydown','hashchange']) {
+    window.addEventListener(event,stop,{signal:controller.signal,passive:true});
+  }
+  observer.observe(document.body);
+  window.setTimeout(stop, 4500);
+}

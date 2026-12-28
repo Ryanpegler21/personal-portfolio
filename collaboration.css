@@ -112,3 +112,6 @@
 }
 #giving .bib *{animation:none}
 @media(max-width:800px){.freelance #navigation.open{grid-template-columns:1fr}.freelance #navigation.open a{padding-block:12px}}
+
+html:has(#giving:target){scroll-behavior:auto}
+#showcase,#quote,#services{scroll-margin-top:0}
