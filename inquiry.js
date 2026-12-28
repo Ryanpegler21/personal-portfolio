@@ -140,3 +140,10 @@
     }
   });
 })();
+const previews = document.querySelectorAll('.switcher button');
+previews.forEach(tab => tab.addEventListener('click', () => {
+  previews.forEach(button => {
+    button.setAttribute('aria-pressed', String(button === tab));
+    document.getElementById(button.getAttribute('aria-controls')).hidden = button !== tab;
+  });
+}));
