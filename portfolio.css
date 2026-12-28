@@ -206,8 +206,8 @@ body:has(#inquiry[open]){overflow:hidden}
 .show-link:focus-visible:after{outline:2px solid var(--blue);outline-offset:-3px}
 .show-pager{display:none}
 #giving .give-direct{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-size:.86rem}
-#giving .foundation{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
-#giving .foundation:hover{color:var(--blue)}
+#giving .weish-link{display:inline;white-space:nowrap;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+#giving .weish-link:hover{color:var(--blue)}
 @media(hover:hover){
  .show-card:hover .show-link{color:var(--tint)}
  .show-card:hover .show-link svg{background:var(--tint);color:var(--surface)}

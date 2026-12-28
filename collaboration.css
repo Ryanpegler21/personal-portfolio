@@ -41,8 +41,8 @@
 .bib-date,.bib-foot,.byline,.window>div{display:flex;align-items:center;justify-content:space-between;font:500 12px/1.5 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.07em}
 .bib-date{background:#162b4d;color:white;padding:15px 6%;border-bottom:4px solid #85c9f2}
 .bib-date span{color:#ff7776;font-size:16px;letter-spacing:0}
-.bib-logo{position:relative;overflow:hidden;aspect-ratio:2.55}
-.bib-logo img{position:absolute;top:50%;left:10%;width:80%;height:auto;transform:translateY(-53%)}
+.bib-logo{display:grid;place-items:center;padding:15px 0;background:#fff}
+.bib-logo img{display:block;width:min(78%,216px);height:auto}
 .bib-foot{padding:11px 6%;border-top:2px dashed #c7d4e7;background:#f1f6fc}
 .bib-foot b{font:700 24px/1 Inter,sans-serif;letter-spacing:-.05em}
 .bib-foot small{font-size:12px;letter-spacing:0}
@@ -83,8 +83,7 @@
 @media(max-width:880px){
  .work-grid,.marathon{grid-template-columns:minmax(0,1fr);gap:32px}
  .bib{width:min(100%,370px);justify-self:center}
- .bib-logo{aspect-ratio:3.3}
- .bib-logo img{width:70%;left:15%}
+ .bib-logo{padding:12px 0}
  #services{padding-top:0}
 }
 @media(max-width:800px){
