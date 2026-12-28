@@ -1,6 +1,6 @@
 // Vercel Node function. Only the configured inbox can receive a message.
 const { createHmac, timingSafeEqual } = require('node:crypto');
-const projects = ['Website Development','Business Automation','Data & Reporting','AI & Digital Solutions','Other'];
+const projects = ["Website Design & Development","AI Integration & Workflow Automation","Data Analytics & Dashboards","Ongoing Website Support & Maintenance","Other"];
 const budgets = ['Under $250','$250–$500','$500–$1,000','$1,000+','Not sure yet'];
 const mailbox = 'ryan.d.pegler@gmail.com';
 const emailPattern = /^[A-Za-z0-9.!#$%&'*+/=?^_\x60{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/;
@@ -16,7 +16,7 @@ function limited(key,now) {
 }
 function valid(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body) || body.fax !== '') return false;
-  const lengths = {fullName:[2,100],email:[5,254],organization:[0,140],description:[10,3000],timeline:[1,120]};
+  const lengths = {fullName:[2,100],email:[5,254],description:[10,3000]};
   for (const [name,[min,max]] of Object.entries(lengths)) {
     const text = body[name];
     if (typeof text !== 'string' || text.trim().length < min || text.length > max ||
@@ -50,8 +50,8 @@ module.exports = async function inquiry(req,res) {
     !timingSafeEqual(Buffer.from(b.proof),Buffer.from(stamp(b.issued)))) return fail(400);
   if (now-b.issued<1500 || now-b.issued>3600000) return fail(409);
   if (limited(client,now)) return fail(429);
-  const lines=['Name: '+b.fullName,'Email: '+b.email,'Organization: '+(b.organization||'—'),
-    'Service: '+b.project,'Budget: '+b.budget,'Timeline: '+b.timeline,'','Description:',b.description];
+  const lines=['Name: '+b.fullName,'Email: '+b.email,
+    'Service: '+b.project,'Budget: '+b.budget,'','Description:',b.description];
   try {
     const result=await fetch('https://api.resend.com/emails',{
       method:'POST',signal:AbortSignal.timeout(12000),redirect:'error',

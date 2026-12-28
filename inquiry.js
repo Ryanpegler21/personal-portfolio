@@ -1,20 +1,18 @@
 (() => {
   'use strict';
-  const dialog = document.querySelector('#inquiry');
   const form = document.querySelector('#brief');
   const submit = form.querySelector('[type=submit]');
   const feedback = document.querySelector('#feedback');
   const receipt = document.querySelector('#receipt');
   const services = [...document.querySelectorAll('.services button')];
-  const request = document.querySelector('#request');
   let started, busy = false, requestId;
   const note = document.querySelector('#mail-note');
   const inbox = 'ryan.d.pegler@gmail.com';
   let challenge, draftMode = false;
   function draft(fields) {
     if (fields.fax) return;
-    const body = ['Name: '+fields.fullName,'Email: '+fields.email,'Organization: '+(fields.organization || '—'),
-      'Project: '+fields.project,'Budget: '+fields.budget,'Timeline: '+fields.timeline,'',fields.description].join('\r\n');
+    const body = ['Name: '+fields.fullName,'Email: '+fields.email,
+      'Project: '+fields.project,'Budget: '+fields.budget,'',fields.description].join('\r\n');
     const url = 'mailto:'+inbox+'?subject='+encodeURIComponent('Project inquiry · '+fields.project)+'&body='+encodeURIComponent(body);
     feedback.textContent = 'Finish sending in your email app. If it didn’t open, copy your details and email '+inbox+'. ';
     const copy = document.createElement('button');
@@ -30,6 +28,7 @@
     window.location.href = url;
   }
   function prepare() {
+    started = Date.now();
     draftMode = false;
     note.hidden = true;
     const pending = fetch('/api/inquiry', {cache:'no-store',signal:AbortSignal.timeout(7000)})
@@ -39,6 +38,8 @@
       if (challenge !== pending) return;
       draftMode = !token;
       note.hidden = !draftMode;
+      submit.disabled = false;
+      submit.textContent = draftMode ? 'Open email draft' : 'Send Project Inquiry';
     });
   }
   function fallback() {
@@ -55,25 +56,22 @@
     });
     form.elements.project.selectedIndex = index;
   }
-  services.forEach((button, i) => button.addEventListener('click', () => select(i)));
+  services.forEach((button, i) => button.addEventListener('click', () => {
+    if (busy) return;
+    select(i);
+    form.elements.project.dispatchEvent(new Event('input',{bubbles:true}));
+  }));
   form.elements.project.addEventListener('change', e => select(e.target.selectedIndex));
-  request.addEventListener('click', () => {
-    if (!busy) {started = Date.now(); prepare();}
-    dialog.showModal();
-    dialog.scrollTop = 0;
-    if (!receipt.hidden) receipt.focus();
-  });
-  dialog.querySelectorAll('.dismiss,#receipt button').forEach(b => b.onclick = () => dialog.close());
-  dialog.addEventListener('close', () => {
-    if (!receipt.hidden) {
-      receipt.hidden = true;
-      form.hidden = false;
-      form.reset();
-      select(0);
-      started = requestId = undefined;
-    }
-    request.focus({preventScroll:true});
-  });
+  receipt.querySelector('button').onclick = ()=>{
+    receipt.hidden = true;
+    form.hidden = false;
+    form.reset();
+    select(0);
+    requestId = undefined;
+    prepare();
+    form.elements.fullName.focus();
+  };
+  prepare();
   form.addEventListener('input', e => {
     e.target.setCustomValidity('');
     feedback.textContent = '';
@@ -93,6 +91,11 @@
       }
     }
     if (draftMode) { draft(fields); return; }
+    if (Date.now()-started > 3500000) {
+      prepare();
+      feedback.textContent = 'Your session expired. Please try again in a few seconds.';
+      return;
+    }
     feedback.style.color = '';
     if (Date.now()-started < 2000) {
       feedback.textContent = 'Please review the details and try again in a moment.';
@@ -108,7 +111,7 @@
     const timer = setTimeout(() => controller.abort(), 18000);
     try {
       const token = await challenge;
-      if (!token) { draft(fields); return; }
+      if (!token) { fallback(); return; }
       const response = await fetch('/api/inquiry', {
         method:'POST', headers:{'Content-Type':'application/json'}, signal:controller.signal,
         body:JSON.stringify({...fields,requestId,issued:token.issued,proof:token.proof})
@@ -124,7 +127,7 @@
       }
       form.hidden = true;
       receipt.hidden = false;
-      if (dialog.open) receipt.focus();
+      receipt.focus();
     } catch {
       fallback();
     } finally {
@@ -132,8 +135,8 @@
       for (const field of form.elements) field.disabled = false;
       busy = false;
       form.removeAttribute('aria-busy');
-      submit.textContent = 'Send Project Inquiry';
-      if (dialog.open && !form.hidden) feedback.scrollIntoView({block:'nearest'});
+      submit.textContent = draftMode ? 'Open email draft' : 'Send Project Inquiry';
+      if (!form.hidden) feedback.scrollIntoView({block:'nearest'});
     }
   });
 })();

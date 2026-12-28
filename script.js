@@ -43,7 +43,7 @@
         });
       }
     }), { rootMargin: '-15% 0px -65% 0px', threshold: 0 });
-    document.querySelectorAll('main section[id]').forEach(section => active.observe(section));
+    if (!document.body.classList.contains('freelance')) document.querySelectorAll('main section[id]').forEach(section => active.observe(section));
   }
   const phrases = ['Financial Data Analyst', 'Founder of OpenField', 'Bachelor of Science in Finance & Information Systems', 'Bocconi University | Milan'];
   const typed = document.querySelector('#typed-text');
@@ -59,8 +59,9 @@
     else if (deleting && index === 0) { deleting = false; phrase = (phrase + 1) % phrases.length; delay = 350; }
     timer = window.setTimeout(type, delay);
   }
-  if (!motion.matches) timer = window.setTimeout(type, 2800);
+  if (typed && !motion.matches) timer = window.setTimeout(type, 2800);
   motion.addEventListener('change', () => {
+    if (!typed) return;
     window.clearTimeout(timer);
     if (motion.matches) { document.body.classList.remove('motion-ready'); typed.textContent = phrases[0]; }
     else { phrase = 0; index = phrases[0].length; deleting = true; typed.textContent = phrases[0]; timer = window.setTimeout(type, 2800); }
@@ -187,7 +188,7 @@
     }
   });
   document.addEventListener('keydown', event => {
-    if (document.querySelector('#inquiry').open) return;
+
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k' && !event.altKey) {
       event.preventDefault();
       if (dialog.open) close(); else open();
@@ -257,3 +258,17 @@ document.addEventListener('keydown', event => {
     });
   }
 })();
+
+// Set both data attributes on #funding in dollars once verified.
+const funding = document.getElementById('funding');
+if (funding?.dataset.raised.trim() && funding.dataset.goal.trim()) {
+  const raised = Number(funding.dataset.raised), goal = Number(funding.dataset.goal);
+  if (Number.isFinite(raised) && raised >= 0 && Number.isFinite(goal) && goal > 0) {
+    const usd = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0});
+    funding.querySelector('span').textContent = usd.format(raised)+' raised toward '+usd.format(goal);
+    const bar = funding.querySelector('progress');
+    bar.max = goal;
+    bar.value = raised;
+    funding.hidden = false;
+  }
+}
