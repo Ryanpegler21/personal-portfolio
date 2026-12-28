@@ -231,7 +231,67 @@ document.addEventListener('keydown', event => {
   list.before(controls, status);
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   controls.style.setProperty('--segments', views.length);
-  let fade;
+  const mobile = matchMedia('(max-width: 740px)');
+  const cards = Array.from(list.children);
+  const pager = document.createElement('div');
+  pager.className = 'show-pager';
+  pager.innerHTML = '<span class="show-count"></span><div class="show-dots"></div><button aria-label="Previous project"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button aria-label="Next project"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>';
+  list.after(pager);
+  const [counter, dots, prev, next] = pager.children;
+  const viewport = document.createElement('div');
+  list.before(viewport);
+  viewport.append(list);
+  let items = cards, current = 0, frame, fade, resize;
+  const name = card => card.querySelector('h3').textContent;
+  const offset = card => card.offsetLeft - items[0].offsetLeft;
+  function update(i) {
+    current = i;
+    counter.textContent = (i + 1) + ' / ' + items.length;
+    prev.disabled = i === 0;
+    next.disabled = i === items.length - 1;
+    Array.from(dots.children).forEach((dot, k) => dot.setAttribute('aria-current', String(i === k)));
+    if (mobile.matches) status.textContent = name(items[i]) + ', project ' + (i+1) + ' of ' + items.length;
+  }
+  function go(i, instant = false) {
+    if (!mobile.matches || !items[i]) return;
+    list.scrollTo({left:offset(items[i]),behavior:instant || !motion.matches ? 'instant' : 'smooth'});
+  }
+  function reset() {
+    dots.replaceChildren(...items.map((card, i) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.setAttribute('aria-label','Show ' + name(card));
+      dot.addEventListener('click', () => go(i));
+      return dot;
+    }));
+    list.classList.toggle('single',items.length === 1);
+    list.scrollTo({left:0,behavior:'instant'});
+    update(0);
+  }
+  prev.onclick = () => go(current-1);
+  next.onclick = () => go(current+1);
+  list.addEventListener('scroll', () => {
+    if (frame || !mobile.matches) return;
+    frame = requestAnimationFrame(() => {
+      frame = null;
+      const step = items.length > 1 ? offset(items[1]) : 0;
+      const i = step ? Math.max(0,Math.min(items.length-1, Math.round(list.scrollLeft / step))) : 0;
+      if (current !== i) update(i);
+    });
+  },{passive:true});
+  list.addEventListener('focusin', e => {
+    if (e.target.matches(':focus-visible')) go(items.indexOf(e.target.closest('article')),true);
+  });
+  list.addEventListener('keydown', e => {
+    if (!mobile.matches || e.altKey || e.metaKey || e.ctrlKey) return;
+    const i = {ArrowLeft:current-1,ArrowRight:current+1,Home:0,End:items.length-1}[e.key];
+    if (!items[i]) return;
+    e.preventDefault();
+    items[i].querySelector('a').focus({preventScroll:true});
+    go(i);
+  });
+  mobile.addEventListener('change', reset);
+  reset();
   for (const [index, [key, label]] of views.entries()) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -243,16 +303,26 @@ document.addEventListener('keydown', event => {
       if (button.getAttribute('aria-pressed') === 'true') return;
       controls.style.setProperty('--selected', index);
       for (const tab of controls.children) tab.setAttribute('aria-pressed',String(tab === button));
+      const from = viewport.offsetHeight;
+      resize?.cancel();
       let count = 0;
       for (const row of list.children) {
         row.hidden = key !== 'all' && !row.dataset.categories?.split(/\s+/).includes(key);
         if (row.hidden) continue;
-        row.classList.add('visible');
         count++;
       }
+      items = cards.filter(card => !card.hidden);
+      reset();
       fade?.cancel();
       if (motion.matches && list.animate) {
-        fade = list.animate([{opacity:.35}, {opacity:1}], {duration:220, easing:'ease-out'});
+        const to = list.offsetHeight;
+        if (from !== to) {
+          resize = viewport.animate([
+            {height:from+'px',overflow:'clip'},
+            {height:to+'px',overflow:'clip'}
+          ], {duration:250,easing:'ease-out'});
+        }
+        fade = list.animate([{opacity:.38,transform:'translateY(5px)'},{opacity:1,transform:'none'}], {duration:250,easing:'ease-out'});
       }
       status.textContent = label + ' · ' + count + (count === 1 ? ' project' : ' projects');
     });
