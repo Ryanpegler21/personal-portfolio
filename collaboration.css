@@ -114,3 +114,10 @@
 
 html:has(#giving:target){scroll-behavior:auto}
 #showcase,#quote,#services{scroll-margin-top:0}
+
+#uncovered strong{font-weight:600;color:var(--ink)}
+#showcase .switcher button{padding-inline:clamp(10px,1.6vw,19px)}
+@media(max-width:480px){
+ #showcase .switcher{max-width:100%}
+ #showcase .switcher button{padding-inline:clamp(6px,2vw,10px);font-size:clamp(.74rem,3.4vw,.85rem);min-height:42px}
+}

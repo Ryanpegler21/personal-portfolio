@@ -256,3 +256,18 @@ body:has(#inquiry[open]){overflow:hidden}
  #projects .section-heading{margin-bottom:22px}
  #projects .case-nav{margin-bottom:20px}
 }
+
+.sc-uncovered{--accent:#91bcff;--deep:#235bbc}
+@media(min-width:741px){
+ .show-grid:has(.sc-uncovered):not(:has([hidden])){grid-auto-rows:auto}
+ .show-grid:not(:has([hidden])) .sc-uncovered{grid-column:1/-1;flex-direction:row;align-items:center}
+ .show-grid:not(:has([hidden])) .sc-uncovered .show-screen{width:47%;margin:10px}
+ .show-grid:not(:has([hidden])) .sc-uncovered .show-copy{padding-left:clamp(8px,1.8vw,28px)}
+}
+@media(max-width:375px){
+ .show-pager{gap:4px}
+ .show-count{font-size:.73rem;letter-spacing:-.04em}
+ .show-dots{margin-left:0}
+ .show-dots button{width:24px}
+ .sc-uncovered h3{font-size:1.23rem}
+}
